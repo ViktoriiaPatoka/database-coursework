@@ -129,6 +129,16 @@
                     </option>
                   </select>
                 </div>
+                <div class="mb-3">
+                  <label for="birth_date" class="form-label">Дата народження</label>
+                  <input
+                    type="date"
+                    class="form-control"
+                    id="birth_date"
+                    value="<%= passenger.birth_date %>"
+                    required
+                  />
+                </div>
                 <div class="d-flex justify-content-between mt-4">
                   <a href="/" class="btn btn-secondary">Скасувати</a>
                   <button
@@ -187,7 +197,8 @@
           .value.trim();
         const discount_category =
           document.getElementById("discount_category").value;
-        if (!last_name || !first_name || !phone_number || !document_number) {
+        const birth_date = document.getElementById("birth_date").value;
+        if (!last_name || !first_name || !phone_number || !document_number || !birth_date) {
           alert("Будь ласка, заповніть обов'язкові поля!");
           return;
         }
@@ -200,6 +211,7 @@
           email,
           document_number,
           discount_category,
+          birth_date,
         });
       }
     </script>

@@ -111,7 +111,7 @@ exports.getPeriodStatData = async function (req, res) {
        WHERE purchase_date_time >= ?
          AND purchase_date_time < DATE_ADD(?, INTERVAL 1 DAY)
        GROUP BY arrival_station`,
-      [startDate, startDate],
+      [startDate, endDate],
     );
     const refunds = await runDBCommand(
       `SELECT t.arrival_station,COUNT(*) AS refunds_count,

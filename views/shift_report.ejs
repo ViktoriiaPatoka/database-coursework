@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Денний звіт касира №<%=shift.shift_id%></title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background: #eef2f7;
+      }
+
+      .sheet {
+        max-width: 800px;
+        margin: 30px auto;
+        background: #fff;
+        padding: 36px;
+        border: 1px solid #142d50;
+      }
+
+      @media print {
+        body {
+          background: white;
+        }
+
+        .no-print {
+          display: none !important;
+        }
+
+        .sheet {
+          margin: 0 auto;
+          border: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="text-center py-3 no-print">
+      <button class="btn btn-primary" onclick="window.print()">
+        Друкувати / зберегти PDF
+      </button>
+      <a href="/shifts" class="btn btn-outline-secondary">До касових змін</a>
+    </div>
+    <main class="sheet">
+      <h1 class="h3">Денний звіт касира</h1>
+      <p class="text-muted">Касова зміна №<%=shift.shift_id%></p>
+      <hr />
+      <dl class="row">
+        <dt class="col-sm-5">Касир</dt>
+        <dd class="col-sm-7">
+          <%=shift.last_name%>
+          <%=shift.first_name%>
+          <%=shift.middle_name||''%>
+          · табельний №<%=shift.employee_number%>
+        </dd>
+        <dt class="col-sm-5">Відкриття</dt>
+        <dd class="col-sm-7"><%=shift.opened_at%></dd>
+        <dt class="col-sm-5">Закриття</dt>
+        <dd class="col-sm-7"><%=shift.closed_at||'Зміна триває'%></dd>
+        <dt class="col-sm-5">Початковий баланс</dt>
+        <dd class="col-sm-7">
+          <%=Number(shift.opening_balance).toFixed(2)%>
+          грн
+        </dd>
+        <dt class="col-sm-5">Продано квитків</dt>
+        <dd class="col-sm-7"><%=shift.tickets_sold%></dd>
+        <dt class="col-sm-5">Виручка від продажу</dt>
+        <dd class="col-sm-7">
+          <%=Number(shift.sales_total).toFixed(2)%>
+          грн
+        </dd>
+        <dt class="col-sm-5">Кількість повернень</dt>
+        <dd class="col-sm-7"><%=shift.refunds_count%></dd>
+        <dt class="col-sm-5">Виплачено повернень</dt>
+        <dd class="col-sm-7">
+          <%=Number(shift.refunds_total).toFixed(2)%>
+          грн
+        </dd>
+      </dl>
+      <hr />
+      <div class="d-flex justify-content-between fs-5 fw-bold">
+        <span>Підсумковий баланс</span
+        ><span
+          ><%=Number(shift.closing_balance===null?shift.calculated_balance:shift.closing_balance).toFixed(2)%>
+          грн</span
+        >
+      </div>
+      <p class="small text-muted mt-4">
+        Баланс = початковий залишок + сума проданих квитків − сума фактично
+        виплачених повернень.
+      </p>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ЖД-каса – Статистика за станціями призначення</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      .navbar-nav .nav-link {
+        transition: all 0.2s ease-in-out;
+        border-radius: 6px;
+        padding: 6px 12px !important;
+        margin: 0 2px;
+      }
+      .navbar-nav .nav-link:hover {
+        background-color: rgba(255, 255, 255, 0.15);
+        color: #ffffff !important;
+      }
+    </style>
+  </head>
+  <body class="bg-light">
+    <!-- Навігаційна панель -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="/">ЖД-каса</a>
+      </div>
+    </nav>
+    <div class="container mt-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h2 class="mb-1">
+            Статистика реалізованих квитків за станціями призначення
+          </h2>
+          <p class="text-muted mb-0">
+            Аналіз попиту за напрямками, обсягів виручки та частки пільгових
+            квитків
+          </p>
+        </div>
+        <a href="/" class="btn btn-outline-secondary">← На головну</a>
+      </div>
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+          <table class="table table-striped table-hover align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th scope="col">Станція призначення</th>
+                <th scope="col" class="text-center">Всього продано квитків</th>
+                <th scope="col" class="text-center">Пільгових квитків</th>
+                <th scope="col" class="text-end">Середня вартість</th>
+                <th scope="col" class="text-end">Загальна сума виручки</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (results && results.length > 0) { %>
+              <% let sumTickets = 0;
+                let sumDiscount = 0;
+                let sumRevenue = 0;
+                for (let i = 0; i < results.length; i++) {
+                  const row = results[i];
+                  sumTickets += Number(row.total_tickets || 0);
+                  sumDiscount += Number(row.discount_tickets || 0);
+                  sumRevenue += Number(row.total_revenue || 0);
+              %>
+              <tr>
+                <td>
+                  <span class="fw-bold text-primary"
+                    ><%= row.arrival_station %></span
+                  >
+                </td>
+                <td class="text-center">
+                  <span class="badge bg-primary fs-6"
+                    ><%= row.total_tickets %></span
+                  >
+                </td>
+                <td class="text-center">
+                  <span class="badge bg-warning text-dark fs-6"
+                    ><%= row.discount_tickets %></span
+                  >
+                </td>
+                <td class="text-end">
+                  <%= Number(row.avg_price).toFixed(2) %>
+                  грн
+                </td>
+                <td class="text-end fw-bold text-success">
+                  <%= Number(row.total_revenue).toFixed(2) %>
+                  грн
+                </td>
+              </tr>
+              <% } %>
+              <% let averagePrice = 0;
+              if (sumTickets > 0) {
+                averagePrice = sumRevenue / sumTickets;
+              }
+              %>
+              <tr class="table-secondary fw-bold">
+                <td>РАЗОМ ПО ВСІХ НАПРЯМКАХ</td>
+                <td class="text-center"><%= sumTickets %></td>
+                <td class="text-center"><%= sumDiscount %></td>
+                <td class="text-end">
+                  <%= averagePrice.toFixed(2) %>
+                  грн
+                </td>
+                <td class="text-end text-success">
+                  <%= sumRevenue.toFixed(2) %>
+                  грн
+                </td>
+              </tr>
+              <% } else { %>
+              <tr>
+                <td colspan="5" class="text-center py-4 text-muted">
+                  Дані для формування статистики відсутні
+                </td>
+              </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

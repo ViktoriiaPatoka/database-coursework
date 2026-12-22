@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Укрзалізниця – Офіційна онлайн-каса придбання квитків</title>
+    <!-- Bootstrap 5 CSS та Bootstrap Icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+    />
+    <style>
+      :root {
+        --uz-navy: #0e274c;
+        --uz-dark: #07152b;
+        --uz-blue: #0d6efd;
+        --uz-accent: #1e3a8a;
+        --uz-light-blue: #e8f0fe;
+        --uz-hover: #1d4ed8;
+        --uz-success: #10b981;
+        --uz-orange: #ea580c;
+      }
+      body {
+        background-color: #f1f5f9;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        color: #1e293b;
+      }
+      .navbar-uz {
+        background-color: var(--uz-navy);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+        border-bottom: 3px solid #f59e0b;
+      }
+      .navbar-uz .navbar-brand {
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        color: #ffffff !important;
+        font-size: 1.25rem;
+      }
+      .navbar-uz .nav-link {
+        color: #cbd5e1 !important;
+        font-weight: 500;
+        padding: 8px 14px !important;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+      }
+      .navbar-uz .nav-link:hover,
+      .navbar-uz .nav-link.active {
+        color: #ffffff !important;
+        background-color: rgba(255, 255, 255, 0.12);
+      }
+      .hero-search-section {
+        background: linear-gradient(135deg, var(--uz-navy) 0%, #173868 100%);
+        padding: 36px 0 44px;
+        margin-bottom: 28px;
+        border-bottom-left-radius: 20px;
+        border-bottom-right-radius: 20px;
+        box-shadow: 0 10px 25px rgba(14, 39, 76, 0.2);
+        color: #ffffff;
+      }
+      .search-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        color: #1e293b;
+      }
+      .search-swap-btn {
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        border-radius: 50%;
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: var(--uz-navy);
+      }
+      .search-swap-btn:hover {
+        background: var(--uz-light-blue);
+        color: var(--uz-blue);
+        transform: rotate(180deg);
+      }
+      .uz-stepper {
+        display: flex;
+        background: #ffffff;
+        border-radius: 14px;
+        padding: 14px 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        justify-content: space-between;
+        align-items: center;
+      }
+      .step-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #64748b;
+        font-weight: 600;
+        cursor: pointer;
+        user-select: none;
+      }
+      .step-item.active {
+        color: var(--uz-blue);
+      }
+      .step-item.completed {
+        color: var(--uz-success);
+      }
+      .step-num {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #e2e8f0;
+        color: #475569;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+      .step-item.active .step-num {
+        background: var(--uz-blue);
+        color: #ffffff;
+        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.2);
+      }
+      .step-item.completed .step-num {
+        background: var(--uz-success);
+        color: #ffffff;
+      }
+      .train-card {
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        padding: 22px 26px;
+        margin-bottom: 18px;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      }
+      .train-card:hover {
+        box-shadow: 0 8px 24px rgba(14, 39, 76, 0.1);
+        border-color: #cbd5e1;
+      }
+      .train-num-badge {
+        background: var(--uz-navy);
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 1.1rem;
+        padding: 4px 12px;
+        border-radius: 8px;
+      }
+      .badge-ic {
+        background: #ea580c;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.8rem;
+        padding: 4px 10px;
+        border-radius: 6px;
+      }
+      .badge-night {
+        background: #1e3a8a;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.8rem;
+        padding: 4px 10px;
+        border-radius: 6px;
+      }
+      .route-timeline-container {
+        display: flex;
+        align-items: center;
+        position: relative;
+        padding: 0 15px;
+      }
+      .timeline-line {
+        flex-grow: 1;
+        height: 2px;
+        background: #cbd5e1;
+        position: relative;
+        margin: 0 12px;
+      }
+      .timeline-line::before,
+      .timeline-line::after {
+        content: "";
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--uz-navy);
+        top: -3px;
+      }
+      .timeline-line::before {
+        left: 0;
+      }
+      .timeline-line::after {
+        right: 0;
+      }
+      .travel-pill {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 20px;
+        padding: 2px 10px;
+        font-size: 0.8rem;
+        color: #475569;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .class-pill {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 8px 14px;
+        text-align: center;
+        min-width: 105px;
+      }
+      .class-pill .class-name {
+        font-size: 0.8rem;
+        color: #64748b;
+        font-weight: 600;
+      }
+      .class-pill .class-seats {
+        font-size: 0.75rem;
+        color: #10b981;
+        font-weight: 700;
+      }
+      .class-pill .class-price {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #0f172a;
+      }
+      .wagon-tabs {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        padding-bottom: 8px;
+        margin-bottom: 20px;
+      }
+      .wagon-tab {
+        background: #ffffff;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 12px 18px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.15s ease;
+      }
+      .wagon-tab:hover {
+        border-color: #94a3b8;
+      }
+      .wagon-tab.active {
+        border-color: var(--uz-blue);
+        background: var(--uz-light-blue);
+        color: var(--uz-blue);
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.15);
+      }
+      .wagon-schematic {
+        background: #ffffff;
+        border: 2px solid #cbd5e1;
+        border-radius: 20px;
+        padding: 24px;
+        position: relative;
+      }
+      .seats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+        gap: 14px;
+        padding: 15px 0;
+      }
+      .seat-btn {
+        border-radius: 10px;
+        padding: 14px 6px;
+        text-align: center;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        user-select: none;
+        border: 2px solid transparent;
+      }
+      .seat-btn.available {
+        background-color: var(--uz-accent);
+        color: #ffffff;
+      }
+      .seat-btn.available:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 14px rgba(30, 58, 138, 0.35);
+        background-color: var(--uz-blue);
+      }
+      .seat-btn.selected {
+        background-color: var(--uz-success) !important;
+        color: #ffffff !important;
+        border-color: #059669;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.35);
+        transform: scale(1.05);
+      }
+      .seat-btn.occupied {
+        background-color: #e2e8f0;
+        color: #94a3b8;
+        cursor: not-allowed;
+        text-decoration: line-through;
+      }
+      .seat-loc-label {
+        font-size: 0.65rem;
+        display: block;
+        font-weight: normal;
+        opacity: 0.9;
+      }
+      .cart-sticky-bar {
+        position: sticky;
+        bottom: 20px;
+        z-index: 99;
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 18px 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        border: 2px solid #e2e8f0;
+      }
+      .service-tile {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.2s ease;
+      }
+      .service-tile:hover {
+        border-color: #cbd5e1;
+        background: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-uz sticky-top">
+      <div class="container-fluid px-lg-4">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/"
+          ><i class="bi bi-train-front-fill text-warning fs-4"></i
+          ><span
+            >УКРЗАЛІЗНИЦЯ
+            <span
+              class="badge bg-warning text-dark fw-bold ms-1"
+              style="font-size: 0.7rem"
+              >ОНЛАЙН-КАСА</span
+            ></span
+          ></a
+        >
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#mainNavbar"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNavbar">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+              <a class="nav-link active" href="/"
+                ><i class="bi bi-search me-1"></i> Купівля квитків</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/refund"
+                ><i class="bi bi-arrow-counterclockwise me-1"></i> Повернення</a
+              >
+            </li>
+            <% if (currentUser && currentUser.role === 'admin') { %>
+            <li class="nav-item">
+              <a class="nav-link" href="/statistics"
+                ><i class="bi bi-graph-up-arrow me-1"></i> Аналітика</a
+              >
+            </li>
+            <% } %>
+            <li class="nav-item">
+              <a class="nav-link" href="/shifts"
+                ><i class="bi bi-clock-history me-1"></i> Касова зміна</a
+              >
+            </li>
+            <% if (currentUser && currentUser.role === 'admin') { %>
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link dropdown-toggle"
+                href="#"
+                data-bs-toggle="dropdown"
+                >Керування</a
+              >
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item" href="/ticket">Реєстр квитків</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="/passengers"
+                    >Реєстр пасажирів</a
+                  >
+                </li>
+                <li>
+                  <a class="dropdown-item" href="/admin"
+                    >Довідники потягів і місць</a
+                  >
+                </li>
+              </ul>
+            </li>
+            <% } %>
+          </ul>
+          <div class="d-flex align-items-center gap-2">
+            <% if (currentUser) { %>
+            <span class="text-white small"
+              ><%= currentUser.last_name %>
+              <%= currentUser.first_name %></span
+            >
+            <% } %>
+            <% if (typeof activeShift !== 'undefined' && activeShift) {
+            %>
+            <span
+              class="badge bg-success py-2 px-3 d-flex align-items-center gap-1 shadow-sm"
+              ><i class="bi bi-shield-check"></i> Касир:
+              <%=
+              activeShift.last_name %>
+              <%= activeShift.first_name %>
+              (Зміна №<%=
+              activeShift.shift_id %>)
+            </span>
+            <% } else { %>
+            <a
+              href="/shifts"
+              class="badge bg-danger py-2 px-3 text-decoration-none shadow-sm"
+              ><i class="bi bi-exclamation-triangle"></i> Зміна закрита
+              (Відкрити)
+            </a>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="hero-search-section">
+      <div class="container px-lg-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="fw-bold mb-0">
+            <i class="bi bi-geo-alt-fill text-warning me-2"></i>Куди прямуємо?
+          </h3>
+          <span class="small opacity-75 d-none d-md-inline"
+            >Офіційний сервіс замовлення та бронювання проїзних документів</span
+          >
+        </div>
+
+        <div class="search-card">
+          <form id="searchTrainForm" onsubmit="handleSearch(event)">
+            <div class="row g-3 align-items-end">
+              <div class="col-lg-3 col-md-5">
+                <label class="form-label small fw-bold text-muted"
+                  >Звідки (Станція відправлення)</label
+                >
+                <div class="input-group">
+                  <span class="input-group-text bg-light"
+                    ><i class="bi bi-geo-alt"></i
+                  ></span>
+                  <input
+                    type="text"
+                    id="inputFrom"
+                    class="form-control"
+                    placeholder="Харків-Пас., Київ, Дніпро..."
+                    value="<%= searchQuery.from || '' %>"
+                    list="fromStationsList"
+                    autocomplete="off"
+                  />
+                </div>
+              </div>
+              <div
+                class="col-lg-1 col-md-2 text-center d-flex justify-content-center align-items-end pb-1"
+              >
+                <button
+                  type="button"
+                  class="search-swap-btn"
+                  onclick="swapStations()"
+                  title="Поміняти станції місцями"
+                >
+                  <i class="bi bi-arrow-left-right fs-5"></i>
+                </button>
+              </div>
+              <div class="col-lg-3 col-md-5">
+                <label class="form-label small fw-bold text-muted"
+                  >Куди (Станція призначення)</label
+                >
+                <div class="input-group">
+                  <span class="input-group-text bg-light"
+                    ><i class="bi bi-flag"></i
+                  ></span>
+                  <input
+                    type="text"
+                    id="inputTo"
+                    class="form-control"
+                    placeholder="Київ-Пас., Львів, Одеса..."
+                    value="<%= searchQuery.to || '' %>"
+                    list="toStationsList"
+                    autocomplete="off"
+                  />
+                </div>
+              </div>
+              <div class="col-lg-3 col-md-6">
+                <label class="form-label small fw-bold text-muted"
+                  >Дата відправлення</label
+                >
+                <div class="input-group">
+                  <span class="input-group-text bg-light"
+                    ><i class="bi bi-calendar-event"></i
+                  ></span>
+                  <input
+                    type="date"
+                    id="inputDate"
+                    class="form-control"
+                    value="<%= searchQuery.date || '' %>"
+                  />
+                </div>
+              </div>
+              <div class="col-lg-2 col-md-6">
+                <button
+                  type="submit"
+                  class="btn btn-primary w-100 fw-bold py-2 shadow-sm"
+                  style="background-color: #0d6efd"
+                >
+                  <i class="bi bi-search me-1"></i> Знайти потяги
+                </button>
+              </div>
+            </div>
+          </form>
+          <div class="row mt-3">
+            <div class="col-md-4">
+              <label class="form-label small fw-bold text-muted"
+                >Номер потяга (необов’язково)</label
+              >
+              <input
+                type="search"
+                id="inputTrainNumber"
+                class="form-control"
+                placeholder="Наприклад, 063О"
+                oninput="filterTrips()"
+              />
+            </div>
+          </div>
+          <datalist id="fromStationsList"></datalist>
+          <datalist id="toStationsList"></datalist>
+
+          <div
+            class="d-flex flex-wrap gap-2 mt-3 pt-2 border-top align-items-center"
+          >
+            <span class="small text-muted fw-semibold me-1"
+              >Популярні напрямки:</span
+            >
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary rounded-pill"
+              onclick="quickRoute('Харків-Пас.', 'Київ-Пас.')"
+            >
+              Харків → Київ
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary rounded-pill"
+              onclick="quickRoute('Київ-Пас.', 'Харків-Пас.')"
+            >
+              Київ → Харків
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary rounded-pill"
+              onclick="quickRoute('Дніпро-Головний', 'Київ-Пас.')"
+            >
+              Дніпро → Київ
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary rounded-pill"
+              onclick="quickRoute('Київ-Пас.', 'Одеса-Головна')"
+            >
+              Київ → Одеса
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary rounded-pill"
+              onclick="quickRoute('Дніпро-Головний', 'Львів')"
+            >
+              Дніпро → Львів
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-link text-decoration-none ms-auto"
+              onclick="resetSearchFilter()"
+            >
+              Скинути всі фільтри
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container px-lg-4 mb-5">
+      <% if (message) { %>
+      <div
+        class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm border-0"
+        role="alert"
+      >
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <i class="bi bi-check-circle-fill fs-5 text-success me-2"></i
+            ><span class="fw-semibold"><%= message %></span>
+          </div>
+          <% if (justBoughtTicket) { %>
+          <a
+            href="/ticket/print/<%= justBoughtTicket.ticket_id %>"
+            class="btn btn-success fw-bold ms-3"
+            target="_blank"
+            ><i class="bi bi-printer-fill me-1"></i> Роздрукувати квиток №<%=
+            justBoughtTicket.ticket_number %></a
+          >
+          <% } %>
+        </div>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+        ></button>
+      </div>
+      <% } %>
+      <% if (typeof error !== 'undefined' && error) { %>
+      <div
+        class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm border-0"
+        role="alert"
+      >
+        <i class="bi bi-exclamation-triangle-fill fs-5 text-danger me-2"></i
+        ><span class="fw-semibold"><%= error %></span>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+        ></button>
+      </div>
+      <% } %>
+
+      <div class="uz-stepper">
+        <div id="stepHeader1" class="step-item active" onclick="goToStep(1)">
+          <span class="step-num">1</span><span>1. Вибір потяга</span>
+        </div>
+        <div class="d-none d-md-block text-muted">────────</div>
+        <div id="stepHeader2" class="step-item" onclick="goToStep(2)">
+          <span class="step-num">2</span><span>2. Вагон і місце</span>
+        </div>
+        <div class="d-none d-md-block text-muted">────────</div>
+        <div id="stepHeader3" class="step-item" onclick="goToStep(3)">
+          <span class="step-num">3</span><span>3. Пасажир і послуги</span>
+        </div>
+      </div>
+
+      <div id="stepContent1">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0 text-dark" id="resultsCountHeader">
+            <i class="bi bi-train-front text-primary me-2"></i>Знайдені
+            графікові рейси
+          </h5>
+          <div class="d-flex align-items-center gap-2">
+            <span class="text-muted small" id="searchFilterSummary"
+              >Відображаються всі заплановані графікові потяги</span
+            >
+            <select
+              id="tripSort"
+              class="form-select form-select-sm"
+              style="width: auto"
+              onchange="sortTripCards()"
+            >
+              <option value="departure">За часом відправлення</option>
+              <option value="duration">За часом у дорозі</option>
+              <option value="price">За ціною від</option>
+            </select>
+          </div>
+        </div>
+        <div id="trainsListContainer">
+          <% if (trips && trips.length > 0) { %>
+          <% for (let tripIndex = 0; tripIndex < trips.length; tripIndex++) {
+            const tr = trips[tripIndex];
+          %>
+          <% // Знаходимо місця цього потяга, на які ще не продали квиток.
+          const trainSeats = [];
+          const availableSeats = [];
+
+          for (let i = 0; i < seats.length; i++) {
+            if (Number(seats[i].train_id) === Number(tr.train_id)) {
+              trainSeats.push(seats[i]);
+            }
+          }
+
+          for (let i = 0; i < trainSeats.length; i++) {
+            const bookedTrips = (trainSeats[i].booked_trip_ids || "").split(",");
+            if (bookedTrips.indexOf(String(tr.trip_id)) === -1) {
+              availableSeats.push(trainSeats[i]);
+            }
+          }
+          %>
+          <div
+            class="train-card"
+            data-trip-id="<%= tr.trip_id %>"
+            data-train-id="<%= tr.train_id %>"
+            data-dep="<%= tr.departure_station.toLowerCase() %>"
+            data-arr="<%= tr.arrival_station.toLowerCase() %>"
+            data-dep-raw="<%= tr.dep_date_raw %>"
+          >
+            <div class="row align-items-center">
+              <div class="col-lg-3 col-md-4 mb-3 mb-md-0">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <span class="train-num-badge"><%= tr.train_number %></span>
+                  <% if (tr.category_name.indexOf('Інтерсіті') !== -1) { %>
+                  <span class="badge-ic"
+                    ><i class="bi bi-lightning-charge-fill me-1"></i>IC+
+                    Найшвидший</span
+                  >
+                  <% } else { %>
+                  <span class="badge-night"
+                    ><i class="bi bi-moon-stars-fill me-1"></i><%=
+                    tr.category_name %></span
+                  >
+                  <% } %>
+                </div>
+                <h6 class="fw-bold mb-0 text-dark mt-2">
+                  <%= tr.route_name %>
+                </h6>
+                <span class="text-muted small"
+                  ><i class="bi bi-speedometer2 me-1"></i>Сер. швидкість:
+                  <%=
+                  tr.average_speed %>
+                  км/год</span
+                >
+              </div>
+
+              <div class="col-lg-5 col-md-5 mb-3 mb-md-0">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div class="text-start">
+                    <div class="fs-3 fw-bold text-dark"><%= tr.dep_time %></div>
+                    <div class="small fw-semibold text-muted">
+                      <%= tr.dep_date %>
+                    </div>
+                    <div class="small fw-bold text-primary">
+                      <%= tr.departure_station %>
+                    </div>
+                  </div>
+                  <div class="route-timeline-container flex-grow-1 text-center">
+                    <div class="timeline-line"></div>
+                    <span class="travel-pill"
+                      ><%= tr.travel_time || '08 год 30 хв' %></span
+                    >
+                  </div>
+                  <div class="text-end">
+                    <div class="fs-3 fw-bold text-dark"><%= tr.arr_time %></div>
+                    <div class="small fw-semibold text-muted">
+                      <%= tr.arr_date %>
+                    </div>
+                    <div class="small fw-bold text-primary">
+                      <%= tr.arrival_station %>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <button
+                    class="btn btn-sm btn-link text-decoration-none p-0 text-secondary"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#routeStations<%= tr.trip_id %>"
+                  >
+                    <i class="bi bi-signpost-split me-1"></i> Деталі маршруту та
+                    зупинки <i class="bi bi-chevron-down small"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-lg-4 col-md-3 text-lg-end">
+                <div class="d-flex flex-wrap justify-content-lg-end gap-2 mb-2">
+                  <% if (availableSeats.length > 0) { %>
+                  <% const typesMap = {};
+                  for (let i = 0; i < availableSeats.length; i++) {
+                    const seat = availableSeats[i];
+                    const typeName = seat.carriage_type;
+                    const price = parseFloat(seat.price);
+
+                    if (!typesMap[typeName]) {
+                      typesMap[typeName] = { count: 0, minPrice: price };
+                    }
+
+                    typesMap[typeName].count++;
+                    if (price < typesMap[typeName].minPrice) {
+                      typesMap[typeName].minPrice = price;
+                    }
+                  }
+
+                  const typeNames = Object.keys(typesMap);
+                  for (let i = 0; i < typeNames.length; i++) {
+                    const tName = typeNames[i];
+                  %>
+                  <div class="class-pill">
+                    <div class="class-name"><%= tName %></div>
+                    <div class="class-seats">
+                      <%= typesMap[tName].count %>
+                      місць
+                    </div>
+                    <div class="class-price">
+                      <%= typesMap[tName].minPrice.toFixed(0) %>
+                      ₴
+                    </div>
+                  </div>
+                  <% } %>
+                  <% } else { %>
+                  <span class="badge bg-danger py-2 px-3"
+                    >Всі місця розпродано</span
+                  >
+                  <% } %>
+                </div>
+                <button
+                  class="btn btn-primary px-4 py-2 fw-bold w-100 w-lg-auto"
+                  onclick="selectTrip(<%= tr.trip_id %>)"
+                >
+                  Вибрати місця <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+              </div>
+
+              <div
+                class="col-12 collapse mt-3"
+                id="routeStations<%= tr.trip_id %>"
+              >
+                <div class="p-3 bg-light rounded-3 border">
+                  <h6 class="fw-bold mb-2">
+                    <i class="bi bi-clock-history text-primary me-2"></i>Графік
+                    руху та зупинки потяга №<%= tr.train_number %>:
+                  </h6>
+                  <% const stops = [];
+                  for (let i = 0; i < routeStations.length; i++) {
+                    if (Number(routeStations[i].train_id) === Number(tr.train_id)) {
+                      stops.push(routeStations[i]);
+                    }
+                  }
+                  %>
+                  <% if
+                  (stops.length > 0) { %>
+                  <div class="table-responsive">
+                    <table
+                      class="table table-sm table-bordered bg-white mb-0 small"
+                    >
+                      <thead class="table-light">
+                        <tr>
+                          <th>№</th>
+                          <th>Станція</th>
+                          <th>Прибуття</th>
+                          <th>Відправлення</th>
+                          <th>Стоянка</th>
+                          <th>Відстань</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <% for (let i = 0; i < stops.length; i++) {
+                          const st = stops[i];
+                        %>
+                        <tr>
+                          <td>
+                            <strong><%= st.stop_order %></strong>
+                          </td>
+                          <td class="fw-semibold"><%= st.station_name %></td>
+                          <td><%= st.arr_time %></td>
+                          <td><%= st.dep_time %></td>
+                          <td>
+                            <%= st.stop_duration %>
+                            хв
+                          </td>
+                          <td>
+                            <%= st.distance_from_start %>
+                            км
+                          </td>
+                        </tr>
+                        <% } %>
+                      </tbody>
+                    </table>
+                  </div>
+                  <% } else { %>
+                  <p class="text-muted small mb-0">
+                    Пряме безпересадкове сполучення за розкладом.
+                  </p>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          </div>
+          <% } %>
+          <% } else { %>
+          <div class="text-center py-5 bg-white rounded-3 border">
+            <i class="bi bi-train-front text-muted fs-1 mb-2 d-block"></i>
+            <h5>Потягів за даним напрямком не знайдено</h5>
+            <p class="text-muted">
+              Спробуйте змінити станцію або обрати іншу дату.
+            </p>
+          </div>
+          <% } %>
+        </div>
+      </div>
+
+      <div id="stepContent2" style="display: none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h5 class="fw-bold mb-0 text-dark" id="step2TrainTitle">
+              Потяг: —
+            </h5>
+            <span class="text-muted small"
+              >Оберіть потрібний вагон та натисніть на вільне синє місце на
+              схемі</span
+            >
+          </div>
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            onclick="goToStep(1)"
+          >
+            <i class="bi bi-arrow-left me-1"></i> Змінити потяг
+          </button>
+        </div>
+        <div class="card border-0 shadow-sm p-3 mb-3">
+          <div class="fw-bold mb-2">
+            <i class="bi bi-funnel me-1 text-primary"></i>Фільтри вільних місць
+          </div>
+          <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+              <label class="form-label small">Тип вагона</label>
+              <select
+                id="seatFilterType"
+                class="form-select"
+                onchange="applySeatFilters()"
+              >
+                <option value="">Усі типи</option>
+                <option>Плацкарт</option>
+                <option>Купе</option>
+                <option>Люкс</option>
+                <option>1-й клас</option>
+                <option>2-й клас</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small">Розташування</label>
+              <select
+                id="seatFilterLocation"
+                class="form-select"
+                onchange="applySeatFilters()"
+              >
+                <option value="">Усі</option>
+                <option value="нижнє">Нижнє</option>
+                <option value="верхнє">Верхнє</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small">Ціна від, грн</label>
+              <input
+                id="seatFilterMin"
+                type="number"
+                min="0"
+                class="form-control"
+                oninput="applySeatFilters()"
+              />
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small">Ціна до, грн</label>
+              <input
+                id="seatFilterMax"
+                type="number"
+                min="0"
+                class="form-control"
+                oninput="applySeatFilters()"
+              />
+            </div>
+            <div class="col-md-3 d-flex gap-3 pb-2">
+              <label class="form-check">
+                <input
+                  id="seatFilterAc"
+                  type="checkbox"
+                  class="form-check-input"
+                  onchange="applySeatFilters()"
+                />
+                Кондиціонер</label
+              ><label class="form-check">
+                <input
+                  id="seatFilterOutlet"
+                  type="checkbox"
+                  class="form-check-input"
+                  onchange="applySeatFilters()"
+                />
+                Розетка</label
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="wagon-tabs" id="wagonTabsContainer"></div>
+
+        <div class="wagon-schematic mb-4 shadow-sm">
+          <div
+            class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom"
+          >
+            <div>
+              <h5 class="fw-bold mb-0 text-primary" id="currentWagonHeader">
+                Вагон № —
+              </h5>
+              <div class="small text-muted" id="currentWagonFacilities">
+                Зручності: —
+              </div>
+            </div>
+            <div class="d-flex gap-3 small fw-semibold">
+              <span class="d-flex align-items-center gap-1"
+                ><span class="badge" style="background: var(--uz-accent)"
+                  >&nbsp;</span
+                >
+                Вільне</span
+              ><span class="d-flex align-items-center gap-1"
+                ><span class="badge bg-success">&nbsp;</span> Ваше обране</span
+              ><span class="d-flex align-items-center gap-1"
+                ><span class="badge bg-secondary">&nbsp;</span> Зайняте</span
+              >
+            </div>
+          </div>
+
+          <div class="seats-container" id="seatsSchematicGrid"></div>
+        </div>
+
+        <div
+          class="cart-sticky-bar d-flex justify-content-between align-items-center"
+          id="cartActionBar"
+          style="display: none !important"
+        >
+          <div>
+            <span class="text-muted small d-block">Обране місце на рейс:</span>
+            <h5 class="fw-bold mb-0 text-primary" id="cartChosenPlace">
+              Вагон —, Місце —
+            </h5>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <div>
+              <span class="small text-muted d-block text-end">Вартість:</span>
+              <h4 class="fw-bold mb-0 text-dark" id="cartChosenPrice">
+                0.00 ₴
+              </h4>
+            </div>
+            <button
+              class="btn btn-primary px-4 py-2 fw-bold"
+              onclick="goToStep(3)"
+            >
+              Перейти до пасажирів <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="stepContent3" style="display: none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h5 class="fw-bold mb-0 text-dark" id="step3PassengerHeader">
+              Пасажир 1 (Вагон —, Місце —)
+            </h5>
+            <span class="text-muted small"
+              >Введення персональних реквізитів пасажира та замовлення послуг у
+              вагоні</span
+            >
+          </div>
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            onclick="goToStep(2)"
+          >
+            <i class="bi bi-arrow-left me-1"></i> Змінити місце
+          </button>
+        </div>
+        <form id="finalOrderForm" action="/add-ticket" method="POST">
+          <input type="hidden" id="postTripId" name="trip_id" />
+          <input type="hidden" id="postSeatId" name="seat_id" />
+          <input type="hidden" id="postDepStation" name="departure_station" />
+          <input type="hidden" id="postArrStation" name="arrival_station" />
+          <input type="hidden" id="postCustomPrice" name="custom_final_price" />
+          <input
+            type="hidden"
+            id="postExistingPassengerId"
+            name="existing_passenger_id"
+          />
+          <!-- Резюме поїздки -->
+          <div
+            class="card border-0 shadow-sm p-3 mb-4 rounded-3"
+            style="background: var(--uz-light-blue)"
+          >
+            <div class="row align-items-center">
+              <div class="col-md-8">
+                <h6 class="fw-bold text-primary mb-1" id="orderSummaryRoute">
+                  Потяг: —
+                </h6>
+                <span class="small text-muted" id="orderSummarySeat"
+                  >Вагон: —, Місце: —</span
+                >
+              </div>
+              <div class="col-md-4 text-md-end mt-2 mt-md-0">
+                <span class="small text-muted d-block"
+                  >Базова вартість місця:</span
+                >
+                <h4 class="fw-bold text-dark mb-0" id="orderSummaryBasePrice">
+                  0.00 ₴
+                </h4>
+              </div>
+            </div>
+          </div>
+
+          <div class="card border-0 shadow-sm p-4 rounded-3 mb-4 bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="fw-bold text-dark mb-0">
+                <i class="bi bi-person-circle text-primary me-2"></i>Дані
+                пасажира (Рис. 1.5)
+              </h6>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary"
+                onclick="startNewPassenger()"
+              >
+                Новий пасажир
+              </button>
+            </div>
+            <div class="input-group mb-3">
+              <input
+                id="passengerSearchInput"
+                type="search"
+                class="form-control"
+                placeholder="Знайти за документом або ПІБ"
+              />
+              <button
+                class="btn btn-outline-primary"
+                type="button"
+                onclick="searchExistingPassengers()"
+              >
+                Знайти
+              </button>
+            </div>
+            <div id="passengerSearchResults" class="list-group mb-3"></div>
+            <div
+              id="selectedPassengerNotice"
+              class="small text-success mb-2"
+            ></div>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label fw-semibold"
+                  >Прізвище <span class="text-danger">*</span></label
+                >
+                <input
+                  type="text"
+                  id="passLastName"
+                  name="passenger_last_name"
+                  class="form-control"
+                  placeholder="Шевченко"
+                  required
+                  oninput="recalculatePriceOnline()"
+                />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold"
+                  >Ім'я <span class="text-danger">*</span></label
+                >
+                <input
+                  type="text"
+                  id="passFirstName"
+                  name="passenger_first_name"
+                  class="form-control"
+                  placeholder="Тарас"
+                  required
+                  oninput="recalculatePriceOnline()"
+                />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">По батькові</label>
+                <input
+                  type="text"
+                  id="passMiddleName"
+                  name="passenger_middle_name"
+                  class="form-control"
+                  placeholder="Григорович"
+                />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold"
+                  >Номер телефону <span class="text-danger">*</span></label
+                >
+                <input
+                  type="text"
+                  id="passPhone"
+                  name="passenger_phone"
+                  class="form-control"
+                  placeholder="0501234567"
+                  required
+                />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold"
+                  >Серія / № документа <span class="text-danger">*</span></label
+                >
+                <input
+                  type="text"
+                  id="passDocument"
+                  name="passenger_document"
+                  class="form-control"
+                  placeholder="001234567 або паспорт"
+                  required
+                />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold"
+                  >E-mail (для квитанції)</label
+                >
+                <input
+                  type="email"
+                  id="passEmail"
+                  name="passenger_email"
+                  class="form-control"
+                  placeholder="passenger@ukr.net"
+                />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold"
+                  >Дата народження <span class="text-danger">*</span></label
+                >
+                <input
+                  type="date"
+                  id="passBirthDate"
+                  name="passenger_birth_date"
+                  class="form-control"
+                  value="2000-01-01"
+                  required
+                  onchange="handleBirthDateChange()"
+                />
+                <div id="passAgeInfo" class="small mt-1 text-muted"></div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold"
+                  >Тариф / Пільгова категорія</label
+                >
+                <select
+                  id="fareTypeSelect"
+                  name="fare_type"
+                  class="form-select"
+                  onchange="handleFareChange()"
+                >
+                  <option value="повний">Повний (100%)</option>
+                  <option value="студентський">Студентський (-50%)</option>
+                  <option value="дитячий">Дитячий (-25%, до 14 років)</option>
+                </select>
+                <div
+                  id="childAgeAlert"
+                  class="small mt-1 text-danger fw-bold"
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card border-0 shadow-sm p-4 rounded-3 mb-4 bg-white">
+            <h6 class="fw-bold text-dark mb-3">
+              <i class="bi bi-cup-hot-fill text-warning me-2"></i>Додаткові
+              послуги у потязі (Рис. 1.5)
+            </h6>
+            <div class="row g-3">
+              <div class="col-md-4 col-sm-6">
+                <div class="service-tile">
+                  <div>
+                    <span class="fw-semibold d-block">Постіль</span
+                    ><span class="text-muted small" id="tileBeddingCost"
+                      >+50.00 ₴</span
+                    >
+                  </div>
+                  <div class="form-check form-switch">
+                    <input
+                      class="form-check-input fs-5"
+                      type="checkbox"
+                      name="includes_bedding"
+                      id="switchBedding"
+                      checked
+                      onchange="recalculatePriceOnline()"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4 col-sm-6">
+                <div class="service-tile">
+                  <div>
+                    <span class="fw-semibold d-block"
+                      >Дріп кава (Залізна Родина)</span
+                    ><span class="text-muted small">+35.00 ₴</span>
+                  </div>
+                  <div class="form-check form-switch">
+                    <input
+                      class="form-check-input fs-5"
+                      type="checkbox"
+                      name="includes_coffee"
+                      id="switchCoffee"
+                      onchange="recalculatePriceOnline()"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4 col-sm-6">
+                <div class="service-tile">
+                  <div>
+                    <span class="fw-semibold d-block">Авторський чай</span
+                    ><span class="text-muted small">+20.00 ₴</span>
+                  </div>
+                  <div class="form-check form-switch">
+                    <input
+                      class="form-check-input fs-5"
+                      type="checkbox"
+                      name="includes_tea"
+                      id="switchTea"
+                      onchange="recalculatePriceOnline()"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4 col-sm-6">
+                <div class="service-tile">
+                  <div>
+                    <span class="fw-semibold d-block">Квиток на багаж</span
+                    ><span class="text-muted small">+45.00 ₴</span>
+                  </div>
+                  <div class="form-check form-switch">
+                    <input
+                      class="form-check-input fs-5"
+                      type="checkbox"
+                      name="includes_luggage"
+                      id="switchLuggage"
+                      onchange="recalculatePriceOnline()"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4 col-sm-6">
+                <div class="service-tile">
+                  <div>
+                    <span class="fw-semibold d-block">Квиток на улюбленця</span
+                    ><span class="text-muted small">+150.00 ₴</span>
+                  </div>
+                  <div class="form-check form-switch">
+                    <input
+                      class="form-check-input fs-5"
+                      type="checkbox"
+                      name="includes_pet"
+                      id="switchPet"
+                      onchange="recalculatePriceOnline()"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="card border-0 shadow-sm p-4 rounded-3 mb-4"
+            style="
+              background: var(--uz-light-blue);
+              border-left: 6px solid var(--uz-blue);
+            "
+          >
+            <div class="row align-items-center">
+              <div class="col-md-7">
+                <h4 class="fw-bold text-dark mb-1">Усього до оплати:</h4>
+                <div class="small text-muted" id="priceFormulaBreakdown">
+                  Розрахунок: (Базова ціна × коеф. дня тижня) × тариф + послуги
+                </div>
+              </div>
+              <div class="col-md-5 text-md-end mt-3 mt-md-0">
+                <h2 class="fw-bold text-primary mb-3" id="displayGrandTotal">
+                  0.00 ₴
+                </h2>
+                <button
+                  type="submit"
+                  id="btnSubmitOrder"
+                  class="btn btn-success px-5 py-3 fw-bold fs-5 shadow"
+                >
+                  <i class="bi bi-credit-card-2-front me-2"></i> Перейти до
+                  оплати
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <footer class="bg-white border-top py-4 text-center text-muted small mt-5">
+      <div class="container">
+        <p class="mb-1 fw-semibold">Інформаційна система «ЖД-каса»</p>
+      </div>
+    </footer>
+    <!-- ДАНІ ТА ЛОГІКА КЛІЄНТСЬКОГО JS -->
+    <script>
+      const allTripsData = <%- safeJson(trips) %>;
+      const allCarriagesData = <%- safeJson(carriages) %>;
+      const allSeatsData = <%- safeJson(seats) %>;
+      const allRouteStationsData = <%- safeJson(routeStations) %>;
+      let selectedTripObj = null;
+      let selectedCarriageObj = null;
+      let selectedSeatObj = null;
+
+
+      function routeStopsForTrain(trainId) {
+        var stops = [];
+        var i;
+        for (i = 0; i < allRouteStationsData.length; i++) {
+          if (Number(allRouteStationsData[i].train_id) === Number(trainId)) {
+            stops.push(allRouteStationsData[i]);
+          }
+        }
+
+        stops.sort(function(a, b) {
+          return Number(a.stop_order) - Number(b.stop_order);
+        });
+
+        var stationNames = [];
+        for (i = 0; i < stops.length; i++) {
+          stationNames.push(stops[i].station_name);
+        }
+
+        var trip = null;
+        for (i = 0; i < allTripsData.length; i++) {
+          if (Number(allTripsData[i].train_id) === Number(trainId)) {
+            trip = allTripsData[i];
+            break;
+          }
+        }
+        if (!trip) return stationNames;
+
+        if (stationNames.indexOf(trip.departure_station) === -1) stationNames.unshift(trip.departure_station);
+        if (stationNames.indexOf(trip.arrival_station) === -1) stationNames.push(trip.arrival_station);
+        return stationNames;
+      }
+
+
+
+      function addStationPair(pairs, from, to) {
+        var i;
+        for (i = 0; i < pairs.length; i++) {
+          if (pairs[i].from === from && pairs[i].to === to) return;
+        }
+        pairs.push({ from: from, to: to });
+      }
+
+
+      function getStationPairs() {
+        var pairs = [];
+        var tripIndex;
+        var fromIndex;
+        var toIndex;
+        for (tripIndex = 0; tripIndex < allTripsData.length; tripIndex++) {
+          var stops = routeStopsForTrain(allTripsData[tripIndex].train_id);
+          for (fromIndex = 0; fromIndex < stops.length - 1; fromIndex++) {
+            for (toIndex = fromIndex + 1; toIndex < stops.length; toIndex++) {
+              addStationPair(pairs, stops[fromIndex], stops[toIndex]);
+            }
+          }
+        }
+        return pairs;
+      }
+      var stationPairs = getStationPairs();
+
+
+
+      function addUniqueStation(stations, station) {
+        if (stations.indexOf(station) === -1) stations.push(station);
+      }
+      function fillStationList(listId, stations) {
+        var list = document.getElementById(listId);
+        list.innerHTML = '';
+        stations.sort(function(a, b) {
+          return a.localeCompare(b, 'uk');
+        });
+        for (var i = 0; i < stations.length; i++) {
+          var option = document.createElement('option');
+          option.value = stations[i];
+          list.appendChild(option);
+        }
+      }
+
+
+      function refreshStationOptions() {
+        var fromValue = document.getElementById('inputFrom').value.trim().toLowerCase();
+        var toValue = document.getElementById('inputTo').value.trim().toLowerCase();
+        var fromOptions = [];
+        var toOptions = [];
+        var i;
+
+        for (i = 0; i < stationPairs.length; i++) {
+          var fromName = stationPairs[i].from.toLowerCase();
+          var toName = stationPairs[i].to.toLowerCase();
+          var destinationMatches = !toValue || toName.indexOf(toValue) !== -1;
+          var departureMatches = !fromValue || fromName.indexOf(fromValue) !== -1;
+
+          if (destinationMatches) addUniqueStation(fromOptions, stationPairs[i].from);
+          if (departureMatches) addUniqueStation(toOptions, stationPairs[i].to);
+        }
+
+        var filteredFromOptions = [];
+        var filteredToOptions = [];
+        for (i = 0; i < fromOptions.length; i++) {
+          if (!fromValue || fromOptions[i].toLowerCase().indexOf(fromValue) !== -1) {
+            filteredFromOptions.push(fromOptions[i]);
+          }
+        }
+        for (i = 0; i < toOptions.length; i++) {
+          if (!toValue || toOptions[i].toLowerCase().indexOf(toValue) !== -1) {
+            filteredToOptions.push(toOptions[i]);
+          }
+        }
+        fillStationList('fromStationsList', filteredFromOptions);
+        fillStationList('toStationsList', filteredToOptions);
+      }
+
+
+
+      // Ініціалізація сторінки
+      window.addEventListener('DOMContentLoaded', function() {
+        refreshStationOptions();
+        document.getElementById('inputFrom').addEventListener('input', refreshStationOptions);
+        document.getElementById('inputFrom').addEventListener('change', refreshStationOptions);
+        document.getElementById('inputTo').addEventListener('input', refreshStationOptions);
+        document.getElementById('inputTo').addEventListener('change', refreshStationOptions);
+        const fromVal = document.getElementById('inputFrom').value.trim();
+        const toVal = document.getElementById('inputTo').value.trim();
+        const dateVal = document.getElementById('inputDate').value.trim();
+        if (fromVal || toVal || dateVal) {
+          filterTrips();
+        }
+      });
+
+
+
+      // 1. Пошук поїздів за фільтром
+
+
+      function handleSearch(e) {
+        e.preventDefault();
+        filterTrips();
+        goToStep(1);
+      }
+
+
+      function filterTrips() {
+        const from = document.getElementById('inputFrom').value.toLowerCase().trim();
+        const to = document.getElementById('inputTo').value.toLowerCase().trim();
+        const date = document.getElementById('inputDate').value.trim();
+        const trainNumber = document
+          .getElementById('inputTrainNumber')
+          .value.toLowerCase()
+          .trim();
+
+        const cards = document.querySelectorAll('.train-card');
+        let visibleCount = 0;
+
+        for (let card of cards) {
+          const trip = findTripById(card.dataset.tripId);
+          const stops = trip ? routeStopsForTrain(trip.train_id) : [];
+          const cardDate = card.getAttribute('data-dep-raw') || '';
+
+          let fromIndex = -1;
+          let toIndex = -1;
+
+          for (let i = 0; i < stops.length; i++) {
+            stops[i] = stops[i].toLowerCase();
+            if (from && fromIndex === -1 && stops[i].indexOf(from) !== -1) {
+              fromIndex = i;
+            }
+          }
+
+          if (!from) fromIndex = 0;
+
+          for (let i = fromIndex + 1; i < stops.length; i++) {
+            if (to && stops[i].indexOf(to) !== -1) {
+              toIndex = i;
+              break;
+            }
+          }
+
+          if (!to) toIndex = stops.length - 1;
+
+          const matchFrom = !from || fromIndex >= 0;
+          const matchTo = !to || toIndex >= 0;
+          const matchDate = !date || cardDate === date;
+          const matchTrain =
+            !trainNumber ||
+          (trip &&
+          String(trip.train_number).toLowerCase().indexOf(trainNumber) !== -1);
+
+          if (matchFrom && matchTo && matchDate && matchTrain) {
+            card.style.display = 'block';
+            visibleCount++;
+          } else {
+            card.style.display = 'none';
+          }
+        }
+
+        sortTripCards();
+      }
+
+
+
+
+      function sortTripCards() {
+        const container = document.getElementById('trainsListContainer');
+        const sortSelect = document.getElementById('tripSort');
+        const sortBy = sortSelect ? sortSelect.value : 'departure';
+        const cardNodes = container.querySelectorAll('.train-card');
+        const cards = [];
+        for (var i = 0; i < cardNodes.length; i++) cards.push(cardNodes[i]);
+        cards.sort(function(a, b) {
+          const ta = findTripById(a.dataset.tripId);
+          const tb = findTripById(b.dataset.tripId);
+          if (!ta || !tb) return 0;
+          if (sortBy==='duration') return Number(ta.duration_minutes)-Number(tb.duration_minutes);
+          if (sortBy==='price') return Number(ta.min_price||0)-Number(tb.min_price||0);
+          return String(ta.departure_datetime).localeCompare(String(tb.departure_datetime));
+        });
+        for (var i = 0; i < cards.length; i++) container.appendChild(cards[i]);
+      }
+
+
+      function findTripById(tripId) {
+        for (var i = 0; i < allTripsData.length; i++) {
+          if (String(allTripsData[i].trip_id) === String(tripId)) return allTripsData[i];
+        }
+        return null;
+      }
+
+
+
+      function swapStations() {
+        const fromInput = document.getElementById('inputFrom');
+        const toInput = document.getElementById('inputTo');
+        const temp = fromInput.value;
+        fromInput.value = toInput.value;
+        toInput.value = temp;
+        refreshStationOptions();
+        filterTrips();
+      }
+
+
+
+      function quickRoute(from, to) {
+        document.getElementById('inputFrom').value = from;
+        document.getElementById('inputTo').value = to;
+        refreshStationOptions();
+        filterTrips();
+        goToStep(1);
+      }
+
+
+
+      function resetSearchFilter() {
+        document.getElementById('inputFrom').value = '';
+        document.getElementById('inputTo').value = '';
+        refreshStationOptions();
+        document.getElementById('inputDate').value = '';
+        document.getElementById('inputTrainNumber').value = '';
+        filterTrips();
+      }
+
+
+
+      // 2. Навігація степером
+
+
+
+      function goToStep(step) {
+        if (step === 2 && !selectedTripObj) {
+          alert('Будь ласка, спочатку оберіть потяг зі списку!');
+          return;
+        }
+        if (step === 3 && !selectedSeatObj) {
+          alert('Будь ласка, спочатку оберіть вільне синє місце на схемі вагона!');
+          return;
+        }
+
+
+        document.getElementById('stepContent1').style.display = (step === 1) ? 'block' : 'none';
+        document.getElementById('stepContent2').style.display = (step === 2) ? 'block' : 'none';
+        document.getElementById('stepContent3').style.display = (step === 3) ? 'block' : 'none';
+        for (var i = 1; i <= 3; i++) {
+          const header = document.getElementById('stepHeader' + i);
+          header.classList.remove('active', 'completed');
+          if (i === step) header.classList.add('active');
+          else if (i < step) header.classList.add('completed');
+        }
+        window.scrollTo({ top: 120, behavior: 'smooth' });
+      }
+
+
+      // 3. Вибір потяга (Крок 1 -> Крок 2)
+
+
+      function selectTrip(tripId) {
+        selectedTripObj = findTripById(tripId);
+        if (!selectedTripObj) return;
+        selectedCarriageObj = null;
+        selectedSeatObj = null;
+
+        document.getElementById('cartActionBar').style.setProperty('display', 'none', 'important');
+        const routeStops = routeStopsForTrain(selectedTripObj.train_id);
+        const requestedFrom = document.getElementById('inputFrom').value.trim().toLocaleLowerCase('uk-UA');
+        const requestedTo = document.getElementById('inputTo').value.trim().toLocaleLowerCase('uk-UA');
+        var fromIndex = 0;
+        var toIndex = -1;
+        var i;
+        for (i = 0; i < routeStops.length; i++) {
+          if (requestedFrom && routeStops[i].toLocaleLowerCase('uk-UA').indexOf(requestedFrom) !== -1) {
+            fromIndex = i;
+            break;
+          }
+        }
+        const resolvedFrom = fromIndex >= 0 ? fromIndex : 0;
+        for (i = resolvedFrom + 1; i < routeStops.length; i++) {
+          if (requestedTo && routeStops[i].toLocaleLowerCase('uk-UA').indexOf(requestedTo) !== -1) {
+            toIndex = i;
+            break;
+          }
+        }
+        if (!requestedTo) toIndex = routeStops.length - 1;
+        const resolvedTo = toIndex > resolvedFrom ? toIndex : routeStops.length - 1;
+        document.getElementById('step2TrainTitle').innerText =
+          `Потяг №${selectedTripObj.train_number} (${selectedTripObj.departure_station} → ${selectedTripObj.arrival_station}) • Відправлення: ${selectedTripObj.dep_date} о ${selectedTripObj.dep_time}`;
+        document.getElementById('postTripId').value = selectedTripObj.trip_id;
+        document.getElementById('postDepStation').value = routeStops[resolvedFrom];
+        document.getElementById('postArrStation').value = routeStops[resolvedTo];
+
+
+        // Фільтрація вагонів цього потяга
+        const carriagesWithAvailableSeats = [];
+        for (var c = 0; c < allCarriagesData.length; c++) {
+          var carriage = allCarriagesData[c];
+          if (Number(carriage.train_id) !== Number(selectedTripObj.train_id) || !matchesCarriageFilters(carriage)) continue;
+          var hasFreeSeat = false;
+          for (var s = 0; s < allSeatsData.length; s++) {
+            if (Number(allSeatsData[s].carriage_id) === Number(carriage.carriage_id) &&
+            isSeatAvailable(allSeatsData[s]) && matchesSeatFilters(allSeatsData[s])) {
+              hasFreeSeat = true;
+              break;
+            }
+          }
+          if (hasFreeSeat) carriagesWithAvailableSeats.push(carriage);
+        }
+        renderWagons(carriagesWithAvailableSeats);
+        goToStep(2);
+      }
+
+
+      // 4. Рендеринг вкладок вагонів (Крок 2)
+
+      
+      function renderWagons(carriagesList) {
+        const container = document.getElementById('wagonTabsContainer');
+        container.innerHTML = '';
+        if (carriagesList.length === 0) {
+          container.innerHTML = '<div class="text-muted py-2">Вагонів відповідного класу з вільними місцями не знайдено.</div>';
+          selectedCarriageObj = null;
+          document.getElementById('currentWagonHeader').innerText = 'Вагони за вибраними фільтрами не знайдено';
+          document.getElementById('currentWagonFacilities').innerText = '';
+          document.getElementById('seatsSchematicGrid').innerHTML = '<div class="col-12 text-center text-muted py-4">Оберіть інший клас або змініть фільтри.</div>';
+          return;
+        }
+        for (let index = 0; index < carriagesList.length; index++) {
+          let c = carriagesList[index];
+          var freeCount = 0;
+          for (var seatIndex = 0; seatIndex < allSeatsData.length; seatIndex++) {
+            var seat = allSeatsData[seatIndex];
+            if (Number(seat.carriage_id) === Number(c.carriage_id) && isSeatAvailable(seat) && matchesSeatFilters(seat)) freeCount++;
+          }
+          const tab = document.createElement('div');
+          tab.className = `wagon-tab ${index === 0 ? 'active' : ''}`;
+          tab.innerHTML = `
+          <div>Вагон №<strong>${c.carriage_number_in_train}</strong> <span class="badge bg-secondary-subtle text-dark ms-1">${c.carriage_type}</span></div>
+          <div class="small text-muted">Вільних місць: <strong class="text-success">${freeCount}</strong></div>
+          `;
+          tab.onclick = function() { selectWagon(c, tab); };
+          container.appendChild(tab);
+        }
+        // Автоматичний вибір першого вагона
+        selectWagon(carriagesList[0], container.firstChild);
+      }
+      // 5. Вибір вагона (Крок 2)
+      function selectWagon(carriage, tabElement) {
+        selectedCarriageObj = carriage;
+        var tabs = document.querySelectorAll('.wagon-tab');
+        for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+        if (tabElement) tabElement.classList.add('active');
+        document.getElementById('currentWagonHeader').innerText =
+          `Вагон №${carriage.carriage_number_in_train} • Клас: ${carriage.carriage_type} (Місткість: ${carriage.seats_capacity} місць)`;
+        const ac = carriage.has_air_conditioning ? '❄️ Кондиціонер' : 'Без кондиціонера';
+        const outlets = carriage.has_power_outlets ? '🔌 Розетки 220V' : 'Без розеток';
+        const beddingPrice = parseFloat(carriage.bedding_cost) || 50.00;
+        document.getElementById('currentWagonFacilities').innerText = `Зручності: ${ac} • ${outlets} • Білизна: ${beddingPrice.toFixed(2)} ₴`;
+        document.getElementById('tileBeddingCost').innerText = `+${beddingPrice.toFixed(2)} ₴`;
+        renderSeatsGrid(carriage.carriage_id);
+      }
+      // 6. Рендеринг схеми місць (Крок 2)
+      function renderSeatsGrid(carriageId) {
+        const container = document.getElementById('seatsSchematicGrid');
+        container.innerHTML = '';
+        const carriageSeats = [];
+        for (var i = 0; i < allSeatsData.length; i++) {
+          if (Number(allSeatsData[i].carriage_id) === Number(carriageId) && matchesSeatFilters(allSeatsData[i])) {
+            carriageSeats.push(allSeatsData[i]);
+          }
+        }
+        if (carriageSeats.length === 0) {
+          container.innerHTML = '<div class="col-12 text-center text-muted py-4">Місць для цього вагона ще не додано в базу даних.</div>';
+          return;
+        }
+        for (let i = 0; i < carriageSeats.length; i++) {
+          let seat = carriageSeats[i];
+          const isSelected = selectedSeatObj && selectedSeatObj.seat_id === seat.seat_id;
+          const box = document.createElement('div');
+          const isAvailable = isSeatAvailable(seat);
+          box.className = `seat-btn ${isAvailable ? 'available' : 'occupied'} ${isSelected ? 'selected' : ''}`;
+          box.innerHTML = `
+          <div class="fs-5">${seat.seat_number}</div>
+          <span class="seat-loc-label">${seat.seat_location}</span>
+          <span class="seat-loc-label fw-bold">${parseFloat(seat.price).toFixed(0)} ₴</span>
+          `;
+          if (isAvailable) {
+            box.onclick = function() { chooseSeat(seat, box); };
+          } else {
+            box.title = 'Місце вже заброньоване';
+          }
+          container.appendChild(box);
+        }
+      }
+
+      function matchesSeatFilters(seat) {
+        const location = document.getElementById('seatFilterLocation').value;
+        const min = Number(document.getElementById('seatFilterMin').value || 0);
+        const max = Number(document.getElementById('seatFilterMax').value || Number.MAX_SAFE_INTEGER);
+        return (!location || seat.seat_location === location) &&
+        Number(seat.price) >= min && Number(seat.price) <= max;
+      }
+
+      function matchesCarriageFilters(carriage) {
+        const type = document.getElementById('seatFilterType').value;
+        const needsAc = document.getElementById('seatFilterAc').checked;
+        const needsOutlet = document.getElementById('seatFilterOutlet').checked;
+        return (!type || carriage.carriage_type === type) &&
+        (!needsAc || Boolean(carriage.has_air_conditioning)) &&
+        (!needsOutlet || Boolean(carriage.has_power_outlets));
+      }
+
+      function applySeatFilters() {
+        selectedSeatObj = null;
+        document.getElementById('cartActionBar').style.setProperty('display', 'none', 'important');
+        if (!selectedTripObj) return;
+        const matches = [];
+        for (var i = 0; i < allCarriagesData.length; i++) {
+          var carriage = allCarriagesData[i];
+          if (Number(carriage.train_id) !== Number(selectedTripObj.train_id) || !matchesCarriageFilters(carriage)) continue;
+          var hasFreeSeat = false;
+          for (var j = 0; j < allSeatsData.length; j++) {
+            var seat = allSeatsData[j];
+            if (Number(seat.carriage_id) === Number(carriage.carriage_id) &&
+            isSeatAvailable(seat) && matchesSeatFilters(seat)) {
+              hasFreeSeat = true;
+              break;
+            }
+          }
+
+          if (hasFreeSeat) matches.push(carriage);
+        }
+        renderWagons(matches);
+      }
+      
+      function isSeatAvailable(seat) {
+        if (!selectedTripObj) return false;
+        var bookedTrips = (seat.booked_trip_ids || '').split(',');
+        return bookedTrips.indexOf(String(selectedTripObj.trip_id)) === -1;
+      }
+      // 7. Вибір конкретного місця (Крок 2 -> Крок 3)
+      function chooseSeat(seat, boxElement) {
+        selectedSeatObj = seat;
+        var seatButtons = document.querySelectorAll('.seat-btn');
+        for (var i = 0; i < seatButtons.length; i++) seatButtons[i].classList.remove('selected');
+        if (boxElement) boxElement.classList.add('selected');
+        // Показуємо кошик обраного місця (Рис. 1.4)
+        const cartBar = document.getElementById('cartActionBar');
+        cartBar.style.setProperty('display', 'flex', 'important');
+        document.getElementById('cartChosenPlace').innerText =
+          `Вагон №${selectedCarriageObj.carriage_number_in_train} (${selectedCarriageObj.carriage_type}), Місце №${seat.seat_number} (${seat.seat_location})`;
+        document.getElementById('cartChosenPrice').innerText = parseFloat(seat.price).toFixed(2) + ' ₴';
+        // Дані для кроку 3
+        document.getElementById('postSeatId').value = seat.seat_id;
+        document.getElementById('step3PassengerHeader').innerText =
+          `Пасажир 1 (${selectedCarriageObj.carriage_number_in_train} вагон, ${seat.seat_number} місце)`;
+        document.getElementById('orderSummaryRoute').innerText =
+          `Потяг №${selectedTripObj.train_number}: ${selectedTripObj.departure_station} → ${selectedTripObj.arrival_station} (${selectedTripObj.dep_date} ${selectedTripObj.dep_time})`;
+        document.getElementById('orderSummarySeat').innerText =
+          `Вагон №${selectedCarriageObj.carriage_number_in_train} (${selectedCarriageObj.carriage_type}), Місце №${seat.seat_number} (${seat.seat_location})`;
+        document.getElementById('orderSummaryBasePrice').innerText = parseFloat(seat.price).toFixed(2) + ' ₴';
+        recalculatePriceOnline();
+      }
+      
+      // 8. Пошук пасажира без попереднього завантаження всіх персональних записів
+      async function searchExistingPassengers() {
+        const q=document.getElementById('passengerSearchInput').value.trim();
+        const list=document.getElementById('passengerSearchResults');
+        list.innerHTML = '';
+        if(q.length<2){
+          list.textContent='Введіть щонайменше 2 символи.';
+          return;
+        }
+
+        try{
+          const response=await fetch('/api/passengers/search?q='+encodeURIComponent(q));
+          const data=await response.json();
+          if(!response.ok){
+            throw new Error(data.message||'Помилка пошуку.');
+          }
+          if(!data.passengers.length){
+            list.textContent='Збігів не знайдено. Заповніть дані нижче, щоб створити пасажира.';
+            return;
+          }
+          for (let i = 0; i < data.passengers.length; i++) {
+            let passenger = data.passengers[i];
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'list-group-item list-group-item-action';
+            button.textContent=`${passenger.last_name} ${passenger.first_name} ${passenger.middle_name||''} · документ ${passenger.document_number}`;
+            button.addEventListener('click', function() {
+              selectPassenger(passenger);
+            });
+
+            list.appendChild(button);
+          }
+        }
+        catch(error){
+          list.textContent=error.message;
+        }
+      }
+
+
+      function selectPassenger(p) {
+        document.getElementById('postExistingPassengerId').value=p.passenger_id;
+        document.getElementById('passLastName').value=p.last_name||'';
+        document.getElementById('passFirstName').value=p.first_name||'';
+        document.getElementById('passMiddleName').value=p.middle_name||'';
+        document.getElementById('passPhone').value=p.phone_number||'';
+        document.getElementById('passEmail').value=p.email||'';
+        document.getElementById('passDocument').value=p.document_number||'';
+        document.getElementById('passBirthDate').value=p.birth_date||'2000-01-01';
+        const discount = p.discount_category || '';
+        var fareType = 'повний';
+        if (discount.indexOf('студент') !== -1) fareType = 'студентський';
+        else if (discount.indexOf('дитяч') !== -1) fareType = 'дитячий';
+        document.getElementById('fareTypeSelect').value = fareType;
+        document.getElementById('selectedPassengerNotice').textContent=`Обрано пасажира №${p.passenger_id}: ${p.last_name} ${p.first_name}.`;
+        document.getElementById('passengerSearchResults').innerHTML = '';
+        handleBirthDateChange();
+      }
+      function startNewPassenger() {
+        document.getElementById('postExistingPassengerId').value='';
+        var fields = ['passLastName', 'passFirstName', 'passMiddleName', 'passPhone', 'passEmail', 'passDocument'];
+        for (var i = 0; i < fields.length; i++) {
+          document.getElementById(fields[i]).value = '';
+        }
+        document.getElementById('passBirthDate').value='2000-01-01';
+        document.getElementById('passAgeInfo').innerText='';
+        document.getElementById('selectedPassengerNotice').textContent='Новий пасажир буде збережений разом із квитком.';
+        document.getElementById('fareTypeSelect').value='повний';
+        recalculatePriceOnline();
+      }
+      // 9. Перевірка дати народження та віку для дитячого тарифу
+      function handleBirthDateChange() {
+        const birthVal = document.getElementById('passBirthDate').value;
+        const ageInfo = document.getElementById('passAgeInfo');
+        if (!birthVal) return;
+        const birth = new Date(birthVal);
+        const dep = new Date(selectedTripObj ? selectedTripObj.departure_datetime : new Date());
+        let age = dep.getFullYear() - birth.getFullYear();
+        if (dep.getMonth() < birth.getMonth() || (dep.getMonth() === birth.getMonth() && dep.getDate() < birth.getDate())) {
+          age--;
+        }
+        ageInfo.innerText = `Вік на момент виїзду: ${age} р.`;
+        handleFareChange();
+      }
+      function handleFareChange() {
+        const fare = document.getElementById('fareTypeSelect').value;
+        const birthVal = document.getElementById('passBirthDate').value;
+        const alertBox = document.getElementById('childAgeAlert');
+        const submitBtn = document.getElementById('btnSubmitOrder');
+        alertBox.innerText = '';
+        submitBtn.disabled = false;
+        if (fare === 'дитячий' && birthVal) {
+          const birth = new Date(birthVal);
+          const dep = new Date(selectedTripObj ? selectedTripObj.departure_datetime : new Date());
+          let age = dep.getFullYear() - birth.getFullYear();
+          if (dep.getMonth() < birth.getMonth() || (dep.getMonth() === birth.getMonth() && dep.getDate() < birth.getDate())) age--;
+          if (age >= 14) {
+            alertBox.innerText = `Пасажиру ${age} років! Дитячий тариф дозволено лише до 14 років. Будь ласка, оберіть повний або студентський тариф.`;
+            submitBtn.disabled = true;
+          }
+        }
+        recalculatePriceOnline();
+      }
+      // 10. Динамічний перерахунок фінальної ціни квитка
+      function recalculatePriceOnline() {
+        if (!selectedSeatObj) return;
+        const basePrice = parseFloat(selectedSeatObj.price) || 350.00;
+        const fareType = document.getElementById('fareTypeSelect').value;
+        const depDate = selectedTripObj ? selectedTripObj.departure_datetime : new Date();
+        const bedding = document.getElementById('switchBedding').checked;
+        const coffee = document.getElementById('switchCoffee').checked;
+        const tea = document.getElementById('switchTea').checked;
+        const luggage = document.getElementById('switchLuggage').checked;
+        const pet = document.getElementById('switchPet').checked;
+        fetch('/api/calculate-price', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            seat_id: selectedSeatObj.seat_id,
+            trip_id: selectedTripObj ? selectedTripObj.trip_id : null,
+            fare_type: fareType,
+            bedding: bedding,
+            coffee: coffee,
+            tea: tea,
+            luggage: luggage,
+            pet: pet
+          })
+        })
+          .then(function(res) { return res.json(); })
+          .then(function(data) {
+          if (data.success && data.calculation) {
+            const c = data.calculation;
+            document.getElementById('displayGrandTotal').innerText = c.finalPrice.toFixed(2) + ' ₴';
+            document.getElementById('postCustomPrice').value = c.finalPrice;
+            document.getElementById('priceFormulaBreakdown').innerText =
+              `Розрахунок: ${c.basePrice.toFixed(2)} ₴ × день ${c.dayCoeff} × вагон ${c.wagonCoeff} × тариф ${c.fareCoeff} + послуги ${c.servicesTotal.toFixed(2)} ₴`;
+          }
+        })
+          .catch(function(err) { console.error(err); });
+      }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+      </body>
+      </html>

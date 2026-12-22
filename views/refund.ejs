@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Повернення · ЖД-каса</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-dark" style="background: #0e274c">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="/">ЖД-каса</a>
+      </div>
+    </nav>
+    <main class="container py-4">
+      <h1 class="h3">Повернення квитка</h1>
+      <p class="text-muted">
+        Знайдіть квиток за номером. Утримання: 10% вартості при поверненні
+        раніше ніж за 24 години, 50% — за 9–24 години та 100% — менш ніж за 9
+        годин до відправлення. Комісія рахується окремо.
+      </p>
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+          <form id="lookup" class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label">Номер квитка</label>
+              <input
+                id="number"
+                class="form-control"
+                placeholder="TK-..."
+                required
+              />
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+              <button class="btn btn-primary w-100">
+                Знайти та розрахувати
+              </button>
+            </div>
+          </form>
+          <div id="error" class="alert alert-danger mt-3 d-none"></div>
+          <div id="ticketInfo" class="mt-4 d-none">
+            <div class="border rounded p-3 bg-light mb-3">
+              <h2 id="passenger" class="h5"></h2>
+              <div id="route"></div>
+              <div id="depart" class="text-muted"></div>
+              <div class="row mt-3">
+                <div class="col">
+                  Вартість квитка: <strong id="ticketPrice"></strong>
+                </div>
+                <div class="col">
+                  До відправлення: <strong id="timeLeft"></strong>
+                </div>
+                <div class="col">
+                  Утримання: <strong id="retention"></strong>
+                </div>
+                <div class="col">
+                  Комісія: <strong id="commission"></strong>
+                </div>
+                <div class="col">
+                  До виплати: <strong id="payout" class="text-success"></strong>
+                </div>
+              </div>
+            </div>
+            <form id="issue" action="/refund/issue" method="post">
+              <input type="hidden" name="ticket_id" id="ticketId" />
+              <label class="form-label">Причина повернення</label>
+              <input
+                class="form-control mb-3"
+                name="refund_reason"
+                required
+                maxlength="300"
+              />
+              <button
+                class="btn btn-danger"
+                type="submit"
+                onclick="
+                  return confirm('Провести повернення та звільнити місце?');
+                "
+              >
+                Провести повернення
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      <h2 class="h5 mb-3">Операції повернення</h2>
+      <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+          <table class="table table-striped align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>Квитанція</th>
+                <th>Квиток</th>
+                <th>Пасажир</th>
+                <th>Дата</th>
+                <th>Утримання</th>
+                <th>Виплачено</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <%if(refunds.length){refunds.forEach(function (r) {%>
+              <tr>
+                <td><%=r.refund_receipt_number%></td>
+                <td><%=r.ticket_number%></td>
+                <td>
+                  <%=r.last_name%>
+                  <%=r.first_name%>
+                </td>
+                <td><%=r.refund_date_time%></td>
+                <td>
+                  <%=Number(r.retention_amount).toFixed(2)%>
+                  ₴
+                </td>
+                <td>
+                  <%=Number(r.refund_amount).toFixed(2)%>
+                  ₴
+                </td>
+                <td>
+                  <a
+                    class="btn btn-sm btn-outline-primary"
+                    href="/refund/print/<%=r.refund_id%>"
+                    target="_blank"
+                    >Квитанція</a
+                  >
+                </td>
+              </tr>
+              <%})}else{%>
+              <tr>
+                <td colspan="7" class="text-center py-4 text-muted">
+                  Повернень ще немає
+                </td>
+              </tr>
+              <%}%>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <script>
+      document
+        .getElementById("lookup")
+        .addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const error = document.getElementById("error");
+        error.classList.add("d-none");
+        document.getElementById("ticketInfo").classList.add("d-none");
+
+        try {
+          const r = await fetch(
+            "/api/refund-quote?ticket_number=" +
+            encodeURIComponent(document.getElementById("number").value),
+          );
+          const d = await r.json();
+          if (!r.ok) throw Error(d.message);
+
+          const q = d.quote;
+          var passengerName = q.last_name + " " + q.first_name;
+          if (q.middle_name) passengerName += " " + q.middle_name;
+          document.getElementById("passenger").textContent = passengerName;
+          document.getElementById("route").textContent =
+            `Потяг №${q.train_number} · ${q.departure_station} → ${q.arrival_station} · вагон ${q.carriage_number_in_train || "—"}, місце ${q.seat_number || "—"}`;
+          document.getElementById("depart").textContent =
+            "Відправлення: " + q.departure_datetime;
+          document.getElementById("ticketPrice").textContent =
+            Number(q.final_price).toFixed(2) + " грн";
+          document.getElementById("timeLeft").textContent =
+            q.hours_to_departure + " год";
+          document.getElementById("retention").textContent =
+            Number(q.retention_amount).toFixed(2) + " грн";
+          document.getElementById("commission").textContent =
+            Number(q.commission_fee).toFixed(2) + " грн";
+          document.getElementById("payout").textContent =
+            Number(q.refund_amount).toFixed(2) + " грн";
+          document.getElementById("ticketId").value = q.ticket_id;
+          document.getElementById("ticketInfo").classList.remove("d-none");
+        } catch (err) {
+          error.textContent = err.message;
+          error.classList.remove("d-none");
+        }
+      });
+    </script>
+  </body>
+</html>

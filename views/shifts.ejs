@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Касові зміни · ЖД-каса</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-dark" style="background: #0e274c">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="/">ЖД-каса</a>
+      </div>
+    </nav>
+    <main class="container py-4">
+      <h1 class="h3">Касові зміни</h1>
+      <p class="text-muted">
+        Продаж і повернення можливі лише у відкритій зміні. Баланс рахується за
+        всіма операціями.
+      </p>
+      <% let active = null;
+      for (let i = 0; i < shifts.length; i++) {
+        if (shifts[i].status === "відкрита" && Number(shifts[i].cashier_id) === Number(currentUser.cashier_id)) {
+          active = shifts[i];
+          break;
+        }
+      }
+      if (!active) { %>
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+          <h2 class="h5">Відкрити зміну</h2>
+          <form class="row g-3" action="/shifts/open" method="post">
+            <div class="col-md-5">
+              <label class="form-label">Початковий баланс, грн</label>
+              <input
+                class="form-control"
+                type="number"
+                name="opening_balance"
+                min="0"
+                step="0.01"
+                value="0"
+                required
+              />
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+              <button class="btn btn-success w-100">
+                Відкрити касову зміну
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+      <% } else { %>
+      <div
+        class="alert alert-success d-flex justify-content-between align-items-center"
+      >
+        <div>
+          <strong>Відкрита зміна №<%=active.shift_id%></strong> ·
+          <%=active.last_name%>
+          <%=active.first_name%>
+          · від
+          <%=active.opened_at%>
+        </div>
+        <form
+          action="/shifts/<%=active.shift_id%>/close"
+          method="post"
+          onsubmit="return confirm('Закрити касову зміну?');"
+        >
+          <button class="btn btn-danger">Закрити зміну</button>
+        </form>
+      </div>
+      <% } %>
+      <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+          <table class="table table-striped align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>№</th>
+                <th>Відкрито</th>
+                <th>Закрито</th>
+                <th>Продажі</th>
+                <th>Виручка</th>
+                <th>Повернення</th>
+                <th>Виплачено</th>
+                <th>Баланс</th>
+                <th>Статус</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% for (let i = 0; i < shifts.length; i++) {
+                const s = shifts[i];
+              %>
+              <tr>
+                <td><%=s.shift_id%></td>
+                <td><%=s.opened_at%></td>
+                <td><%=s.closed_at||'—'%></td>
+                <td><%=s.tickets_sold%></td>
+                <td><%=Number(s.sales_total).toFixed(2)%></td>
+                <td><%=s.refunds_count%></td>
+                <td><%=Number(s.refunds_total).toFixed(2)%></td>
+                <td>
+                  <strong
+                    ><%=Number(s.closing_balance===null?s.calculated_balance:s.closing_balance).toFixed(2)%>
+                    грн</strong
+                  >
+                </td>
+                <td>
+                  <span
+                    class="badge <% if (s.status === 'відкрита') { %>text-bg-success<% } else { %>text-bg-secondary<% } %>"
+                    ><%=s.status%></span
+                  >
+                </td>
+                <td>
+                  <a
+                    class="btn btn-sm btn-outline-primary"
+                    href="/shifts/<%=s.shift_id%>/report"
+                    target="_blank"
+                    >Денний звіт</a
+                  >
+                </td>
+              </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

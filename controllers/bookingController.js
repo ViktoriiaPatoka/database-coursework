@@ -40,7 +40,11 @@ function ageAt(birthDate, onDate) {
 
 function calculateServicesTotal(services, beddingCost) {
   const serviceNames = Object.keys(servicePrices);
-  let total = services.bedding ? Number(beddingCost) : 0;
+  const parsedBeddingCost = Number(beddingCost);
+  const effectiveBeddingCost = Number.isFinite(parsedBeddingCost) && parsedBeddingCost > 0
+    ? parsedBeddingCost
+    : 50;
+  let total = services.bedding ? effectiveBeddingCost : 0;
   for (let i = 0; i < serviceNames.length; i++) {
     const name = serviceNames[i];
     if (services[name]) total += servicePrices[name];

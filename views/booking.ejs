@@ -779,11 +779,15 @@
               <div class="col-lg-4 col-md-3 text-lg-end">
                 <div class="d-flex flex-wrap justify-content-lg-end gap-2 mb-2">
                   <% if (availableSeats.length > 0) { %>
+                  <div class="w-100 small text-muted">Повний тариф, без додаткових послуг</div>
                   <% const typesMap = {};
+                  const dayNumber = new Date(`${tr.dep_date_raw}T12:00:00`).getDay();
+                  const dayCoeff = dayNumber === 2 || dayNumber === 3 ? 0.9 : dayNumber === 5 || dayNumber === 0 ? 1.1 : 1;
+                  const wagonCoefficients = { 'Плацкарт': 1, 'Купе': 1.35, 'Люкс': 2.2, '1-й клас': 1.8, '2-й клас': 1.25 };
                   for (let i = 0; i < availableSeats.length; i++) {
                     const seat = availableSeats[i];
                     const typeName = seat.carriage_type;
-                    const price = parseFloat(seat.price);
+                    const price = Math.round(parseFloat(seat.price) * dayCoeff * (wagonCoefficients[typeName] || 1) * 100) / 100;
 
                     if (!typesMap[typeName]) {
                       typesMap[typeName] = { count: 0, minPrice: price };
@@ -806,7 +810,7 @@
                       місць
                     </div>
                     <div class="class-price">
-                      <%= typesMap[tName].minPrice.toFixed(0) %>
+                      <%= typesMap[tName].minPrice.toFixed(2) %>
                       ₴
                     </div>
                   </div>
@@ -1023,6 +1027,7 @@
             </div>
           </div>
 
+          <p class="small text-muted mb-2">Ціни на місця показані за квиток із вибраним тарифом, без додаткових послуг.</p>
           <div class="seats-container" id="seatsSchematicGrid"></div>
         </div>
 
@@ -1099,7 +1104,7 @@
               </div>
               <div class="col-md-4 text-md-end mt-2 mt-md-0">
                 <span class="small text-muted d-block"
-                  >Базова вартість місця:</span
+                  >Вартість квитка без додаткових послуг:</span
                 >
                 <h4 class="fw-bold text-dark mb-0" id="orderSummaryBasePrice">
                   0.00 ₴
@@ -1112,7 +1117,7 @@
             <div class="d-flex justify-content-between align-items-center mb-3">
               <h6 class="fw-bold text-dark mb-0">
                 <i class="bi bi-person-circle text-primary me-2"></i>Дані
-                пасажира (Рис. 1.5)
+                пасажира
               </h6>
               <button
                 type="button"
@@ -1209,7 +1214,7 @@
               </div>
               <div class="col-md-4">
                 <label class="form-label fw-semibold"
-                  >E-mail (для квитанції)</label
+                  >E-mail пасажира</label
                 >
                 <input
                   type="email"
@@ -1259,7 +1264,7 @@
           <div class="card border-0 shadow-sm p-4 rounded-3 mb-4 bg-white">
             <h6 class="fw-bold text-dark mb-3">
               <i class="bi bi-cup-hot-fill text-warning me-2"></i>Додаткові
-              послуги у потязі (Рис. 1.5)
+              послуги у потязі
             </h6>
             <div class="row g-3">
               <div class="col-md-4 col-sm-6">
@@ -1276,7 +1281,6 @@
                       type="checkbox"
                       name="includes_bedding"
                       id="switchBedding"
-                      checked
                       onchange="recalculatePriceOnline()"
                     />
                   </div>
@@ -1364,9 +1368,6 @@
             <div class="row align-items-center">
               <div class="col-md-7">
                 <h4 class="fw-bold text-dark mb-1">Усього до оплати:</h4>
-                <div class="small text-muted" id="priceFormulaBreakdown">
-                  Розрахунок: (Базова ціна × коеф. дня тижня) × тариф + послуги
-                </div>
               </div>
               <div class="col-md-5 text-md-end mt-3 mt-md-0">
                 <h2 class="fw-bold text-primary mb-3" id="displayGrandTotal">
@@ -1794,7 +1795,10 @@
           `Вагон №${carriage.carriage_number_in_train} • Клас: ${carriage.carriage_type} (Місткість: ${carriage.seats_capacity} місць)`;
         const ac = carriage.has_air_conditioning ? '❄️ Кондиціонер' : 'Без кондиціонера';
         const outlets = carriage.has_power_outlets ? '🔌 Розетки 220V' : 'Без розеток';
-        const beddingPrice = parseFloat(carriage.bedding_cost) || 50.00;
+        const parsedBeddingPrice = Number(carriage.bedding_cost);
+        const beddingPrice = Number.isFinite(parsedBeddingPrice) && parsedBeddingPrice > 0
+          ? parsedBeddingPrice
+          : 50.00;
         document.getElementById('currentWagonFacilities').innerText = `Зручності: ${ac} • ${outlets} • Білизна: ${beddingPrice.toFixed(2)} ₴`;
         document.getElementById('tileBeddingCost').innerText = `+${beddingPrice.toFixed(2)} ₴`;
         renderSeatsGrid(carriage.carriage_id);
@@ -1822,7 +1826,7 @@
           box.innerHTML = `
           <div class="fs-5">${seat.seat_number}</div>
           <span class="seat-loc-label">${seat.seat_location}</span>
-          <span class="seat-loc-label fw-bold">${parseFloat(seat.price).toFixed(0)} ₴</span>
+          <span class="seat-loc-label fw-bold">${calculateTicketPriceWithoutServices(seat).toFixed(2)} ₴</span>
           `;
           if (isAvailable) {
             box.onclick = function() { chooseSeat(seat, box); };
@@ -1831,6 +1835,18 @@
           }
           container.appendChild(box);
         }
+      }
+
+      function calculateTicketPriceWithoutServices(seat) {
+        if (!selectedTripObj || !selectedCarriageObj) return Number(seat.price) || 0;
+        const day = new Date(`${selectedTripObj.departure_datetime.slice(0, 10)}T12:00:00`).getDay();
+        const dayCoeff = day === 2 || day === 3 ? 0.9 : day === 5 || day === 0 ? 1.1 : 1;
+        const wagonCoefficients = { 'Плацкарт': 1, 'Купе': 1.35, 'Люкс': 2.2, '1-й клас': 1.8, '2-й клас': 1.25 };
+        const fareCoefficients = { 'повний': 1, 'дитячий': 0.75, 'студентський': 0.5 };
+        const fare = document.getElementById('fareTypeSelect').value;
+        const wagonCoeff = wagonCoefficients[selectedCarriageObj.carriage_type] || 1;
+        const fareCoeff = fareCoefficients[fare] || 1;
+        return Math.round(Number(seat.price) * dayCoeff * wagonCoeff * fareCoeff * 100) / 100;
       }
 
       function matchesSeatFilters(seat) {
@@ -1898,7 +1914,7 @@
           `Потяг №${selectedTripObj.train_number}: ${selectedTripObj.departure_station} → ${selectedTripObj.arrival_station} (${selectedTripObj.dep_date} ${selectedTripObj.dep_time})`;
         document.getElementById('orderSummarySeat').innerText =
           `Вагон №${selectedCarriageObj.carriage_number_in_train} (${selectedCarriageObj.carriage_type}), Місце №${seat.seat_number} (${seat.seat_location})`;
-        document.getElementById('orderSummaryBasePrice').innerText = parseFloat(seat.price).toFixed(2) + ' ₴';
+        document.getElementById('orderSummaryBasePrice').innerText = calculateTicketPriceWithoutServices(seat).toFixed(2) + ' ₴';
         recalculatePriceOnline();
       }
       
@@ -1955,7 +1971,7 @@
         if (discount.indexOf('студент') !== -1) fareType = 'студентський';
         else if (discount.indexOf('дитяч') !== -1) fareType = 'дитячий';
         document.getElementById('fareTypeSelect').value = fareType;
-        document.getElementById('selectedPassengerNotice').textContent=`Обрано пасажира №${p.passenger_id}: ${p.last_name} ${p.first_name}.`;
+        document.getElementById('selectedPassengerNotice').textContent=`Обрано пасажира №${p.passenger_id}: ${p.last_name} ${p.first_name}${p.middle_name ? ' ' + p.middle_name : ''}.`;
         document.getElementById('passengerSearchResults').innerHTML = '';
         handleBirthDateChange();
       }
@@ -2002,6 +2018,10 @@
             submitBtn.disabled = true;
           }
         }
+        if (selectedSeatObj) {
+          document.getElementById('orderSummaryBasePrice').innerText = calculateTicketPriceWithoutServices(selectedSeatObj).toFixed(2) + ' ₴';
+        }
+        if (selectedCarriageObj) renderSeatsGrid(selectedCarriageObj.carriage_id);
         recalculatePriceOnline();
       }
       // 10. Динамічний перерахунок фінальної ціни квитка
@@ -2035,8 +2055,7 @@
             const c = data.calculation;
             document.getElementById('displayGrandTotal').innerText = c.finalPrice.toFixed(2) + ' ₴';
             document.getElementById('postCustomPrice').value = c.finalPrice;
-            document.getElementById('priceFormulaBreakdown').innerText =
-              `Розрахунок: ${c.basePrice.toFixed(2)} ₴ × день ${c.dayCoeff} × вагон ${c.wagonCoeff} × тариф ${c.fareCoeff} + послуги ${c.servicesTotal.toFixed(2)} ₴`;
+            document.getElementById('cartChosenPrice').innerText = c.finalPrice.toFixed(2) + ' ₴';
           }
         })
           .catch(function(err) { console.error(err); });

@@ -1,5 +1,5 @@
 -- ============================================================================
--- ДОДАТОК: демонстраційні потяги, вагони, місця та рейси на 30 днів
+-- ДОДАТОК: демонстраційні потяги, вагони, місця та рейси на 15 днів
 -- Працює без створення постійних або тимчасових таблиць.
 -- Додає 20 нових потягів і розширює п'ять початкових; повторний запуск не дублює записи.
 USE zhd_kasa;
@@ -279,6 +279,12 @@ WHERE
   existing.train_id IS NULL;
 
 -- Додаємо зупинки для 20 нових маршрутів, пропускаючи вже записані порядки зупинок.
+-- Перезаписуємо зупинки чотирьох маршрутів, щоб виправлення застосувалося і при повторному запуску.
+DELETE rs
+FROM route_station rs
+JOIN train t ON t.train_id = rs.train_id
+WHERE t.train_number IN ('217К', '219К', '221К', '225К');
+
 INSERT INTO
   route_station (
     train_id,
@@ -700,45 +706,36 @@ FROM
       'Київ-Пас.',
       1,
       NULL,
-      '19:30:00',
+      '21:15:00',
       0,
       0
     UNION ALL
     SELECT
       '217К',
-      'Вінниця',
+      'Полтава-Київська',
       2,
-      '22:00:00',
-      '22:05:00',
+      '00:05:00',
+      '00:10:00',
       5,
-      220
+      143
     UNION ALL
     SELECT
       '217К',
-      'Львів',
+      'Дніпро-Головний',
       3,
-      '03:00:00',
-      '03:10:00',
+      '03:40:00',
+      '03:50:00',
       10,
-      540
+      490
     UNION ALL
     SELECT
       '217К',
-      'Стрий',
+      'Запоріжжя I',
       4,
-      '04:15:00',
-      '04:20:00',
-      5,
-      620
-    UNION ALL
-    SELECT
-      '217К',
-      'Ужгород',
-      5,
-      '09:00:00',
+      '06:25:00',
       NULL,
       0,
-      850
+      550
     UNION ALL
     SELECT
       '223К',
@@ -790,7 +787,7 @@ FROM
       'Київ-Пас.',
       1,
       NULL,
-      '20:40:00',
+      '19:30:00',
       0,
       0
     UNION ALL
@@ -814,12 +811,57 @@ FROM
     UNION ALL
     SELECT
       '221К',
-      'Івано-Франківськ',
+      'Стрий',
       4,
+      '06:00:00',
+      '06:05:00',
+      5,
+      620
+    UNION ALL
+    SELECT
+      '221К',
+      'Ужгород',
+      5,
+      '09:00:00',
+      NULL,
+      0,
+      810
+    UNION ALL
+    SELECT
+      '219К',
+      'Запоріжжя I',
+      1,
+      NULL,
+      '20:50:00',
+      0,
+      0
+    UNION ALL
+    SELECT
+      '219К',
+      'Київ-Пас.',
+      2,
+      '05:50:00',
+      NULL,
+      0,
+      540
+    UNION ALL
+    SELECT
+      '225К',
+      'Київ-Пас.',
+      1,
+      NULL,
+      '20:40:00',
+      0,
+      0
+    UNION ALL
+    SELECT
+      '225К',
+      'Івано-Франківськ',
+      2,
       '06:55:00',
       NULL,
       0,
-      650
+      615
     UNION ALL
     SELECT
       '227К',
@@ -1263,8 +1305,46 @@ WHERE
     '235К'
   );
 
--- Створюємо щоденні рейси на наступні 30 днів: по одному на кожен із 25 потягів.
+-- Створюємо щоденні рейси на наступні 15 днів: по одному на кожен із 25 потягів.
 -- Якщо на потяг і дату вже є запланований рейс, повторно його не додаємо.
+-- Оновлюємо вже створені заплановані рейси, щоб повторний запуск виправив старий час.
+UPDATE trip tp
+JOIN train tr ON tr.train_id = tp.train_id
+SET
+  tp.departure_datetime = TIMESTAMP(
+    DATE(tp.departure_datetime),
+    CASE tr.train_number
+      WHEN '063О' THEN '08:30:00'
+      WHEN '724К' THEN '06:10:00'
+      WHEN '017Х' THEN '12:00:00'
+      WHEN '007Ш' THEN '10:30:00'
+      ELSE TIME(tp.departure_datetime)
+    END
+  ),
+  tp.arrival_datetime = DATE_ADD(
+    TIMESTAMP(
+      DATE(tp.departure_datetime),
+      CASE tr.train_number
+        WHEN '063О' THEN '08:30:00'
+        WHEN '724К' THEN '06:10:00'
+        WHEN '017Х' THEN '12:00:00'
+        WHEN '007Ш' THEN '10:30:00'
+        ELSE TIME(tp.departure_datetime)
+      END
+    ),
+    INTERVAL (CASE tr.train_number
+      WHEN '063О' THEN 510
+      WHEN '724К' THEN 255
+      WHEN '017Х' THEN 1000
+      WHEN '007Ш' THEN 430
+      ELSE TIMESTAMPDIFF(MINUTE, tp.departure_datetime, tp.arrival_datetime)
+    END) MINUTE
+  )
+WHERE tr.train_number IN ('063О', '724К', '017Х', '007Ш')
+  AND tp.status = 'заплановано'
+  AND DATE(tp.departure_datetime) > CURDATE()
+  AND DATE(tp.departure_datetime) <= DATE_ADD(CURDATE(), INTERVAL 15 DAY);
+
 INSERT INTO
   trip (
     train_id,
@@ -1295,7 +1375,7 @@ FROM
       'Київ-Пас.' AS arrival_station,
       'Нічний швидкий' AS category_name,
       '08 год 30 хв' AS travel_time,
-      '21:30:00' AS departure_time,
+      '08:30:00' AS departure_time,
       510 AS duration_minutes
     UNION ALL
     SELECT
@@ -1305,7 +1385,7 @@ FROM
       'Дніпро-Головний',
       'Інтерсіті+',
       '04 год 15 хв',
-      '07:20:00',
+      '06:10:00',
       255
     UNION ALL
     SELECT
@@ -1315,7 +1395,7 @@ FROM
       'Львів',
       'Нічний швидкий',
       '16 год 40 хв',
-      '18:10:00',
+      '12:00:00',
       1000
     UNION ALL
     SELECT
@@ -1335,7 +1415,7 @@ FROM
       'Львів',
       'Нічний швидкий',
       '07 год 10 хв',
-      '21:00:00',
+      '10:30:00',
       430
     UNION ALL
     SELECT
@@ -1584,51 +1664,6 @@ FROM
     UNION ALL
     SELECT
       15
-    UNION ALL
-    SELECT
-      16
-    UNION ALL
-    SELECT
-      17
-    UNION ALL
-    SELECT
-      18
-    UNION ALL
-    SELECT
-      19
-    UNION ALL
-    SELECT
-      20
-    UNION ALL
-    SELECT
-      21
-    UNION ALL
-    SELECT
-      22
-    UNION ALL
-    SELECT
-      23
-    UNION ALL
-    SELECT
-      24
-    UNION ALL
-    SELECT
-      25
-    UNION ALL
-    SELECT
-      26
-    UNION ALL
-    SELECT
-      27
-    UNION ALL
-    SELECT
-      28
-    UNION ALL
-    SELECT
-      29
-    UNION ALL
-    SELECT
-      30
   ) AS d
   LEFT JOIN trip existing ON existing.train_id = t.train_id
   AND DATE(existing.departure_datetime) = DATE_ADD(CURDATE(), INTERVAL d.day_number DAY)

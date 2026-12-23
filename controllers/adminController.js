@@ -257,6 +257,11 @@ const definitions = {
         source: "carriage",
         sourceId: "carriage_id",
         sourceLabel: "carriage_number_in_train",
+        sourceQuery: `SELECT c.carriage_id AS id,
+            CONCAT('Потяг ', t.train_number, ' — вагон №', c.carriage_number_in_train,
+              ' (', t.route_name, ')') AS label
+          FROM carriage c JOIN train t ON t.train_id = c.train_id
+          ORDER BY t.train_number, c.carriage_number_in_train`,
         required: true,
       },
       {
@@ -335,7 +340,8 @@ exports.page = async function (req, res) {
         const field = def.fields[j];
         if (field.source) {
           field.options = await runDBCommand(
-            `SELECT ${field.sourceId} AS id, ${field.sourceLabel} AS label FROM ${field.source} ORDER BY ${field.sourceLabel}`,
+            field.sourceQuery ||
+              `SELECT ${field.sourceId} AS id, ${field.sourceLabel} AS label FROM ${field.source} ORDER BY ${field.sourceLabel}`,
           );
         }
       }

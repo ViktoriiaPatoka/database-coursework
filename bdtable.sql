@@ -93,6 +93,7 @@ CREATE TABLE trip (
   departure_datetime DATETIME NOT NULL,
   arrival_datetime DATETIME NOT NULL,
   status VARCHAR(50) NOT NULL DEFAULT 'заплановано',
+  UNIQUE KEY uq_trip_train_departure (train_id, departure_datetime),
   FOREIGN KEY (train_id) REFERENCES train (train_id) ON DELETE RESTRICT ON UPDATE RESTRICT
 );
 
@@ -130,6 +131,7 @@ CREATE TABLE carriage (
   build_year INT,
   last_inspection_date DATE,
   status VARCHAR(50) DEFAULT 'справний',
+  UNIQUE KEY uq_carriage_train_number (train_id, carriage_number_in_train),
   FOREIGN KEY (train_id) REFERENCES train (train_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
   FOREIGN KEY (carriage_type_id) REFERENCES carriage_type (carriage_type_id) ON DELETE RESTRICT ON UPDATE RESTRICT
 );
@@ -262,6 +264,7 @@ CREATE TABLE refund (
   retention_amount DECIMAL(10, 2) NOT NULL,
   commission_fee DECIMAL(10, 2) NOT NULL DEFAULT 20.00,
   refund_amount DECIMAL(10, 2) NOT NULL,
+  UNIQUE KEY uq_refund_ticket (ticket_id),
   FOREIGN KEY (shift_id) REFERENCES cash_shift (shift_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
   FOREIGN KEY (ticket_id) REFERENCES ticket (ticket_id) ON DELETE RESTRICT ON UPDATE RESTRICT
 );
@@ -483,7 +486,7 @@ VALUES
   (4, 'Київ-Пас.', 1, NULL, '18:45:00', 0, 0),
   (4, 'Одеса-Головна', 2, '04:05:00', NULL, 0, 475),
   (5, 'Київ-Пас.', 1, NULL, '10:30:00', 0, 0),
-  (5, 'Львів', 2, '19:00:00', NULL, 0, 540);
+  (5, 'Львів', 2, '17:40:00', NULL, 0, 540);
 
 -- Наповнення таблиці типів вагонів (5 записів)
 INSERT INTO
@@ -499,8 +502,8 @@ VALUES
   (1, 'Плацкарт', 54, 50.00, 0, 1),
   (2, 'Купе', 36, 60.00, 1, 1),
   (3, 'Люкс', 18, 80.00, 1, 1),
-  (4, '1-й клас', 64, 0.00, 1, 1),
-  (5, '2-й клас', 80, 0.00, 1, 0);
+  (4, '1-й клас', 64, 50.00, 1, 1),
+  (5, '2-й клас', 80, 50.00, 1, 0);
 
 -- Наповнення таблиці вагонів (6 записів)
 INSERT INTO
